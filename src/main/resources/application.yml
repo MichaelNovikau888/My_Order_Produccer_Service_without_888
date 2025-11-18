@@ -1,5 +1,5 @@
 server:
-  port: 8080
+  port: 8080  # Был 8080, он занят (PID 4344)
 
 spring:
   application:
@@ -7,7 +7,11 @@ spring:
 
   # Kafka Configuration
   kafka:
-    bootstrap-servers: localhost:9092
+    bootstrap-servers: localhost:9093  # ИЗМЕНЕНО с 9092 на 9093
+    admin:
+      properties:
+        request.timeout.ms: 60000  # Увеличь timeout до 60s
+        connections.max.idle.ms: 60000
     consumer:
       group-id: order-processing-group
       auto-offset-reset: earliest
@@ -27,7 +31,7 @@ spring:
   data:
     redis:
       host: localhost
-      port: 6379
+      port: 16380  # ИЗМЕНЕНО с 6379 на 6380
       timeout: 2000ms
       jedis:
         pool:

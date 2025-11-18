@@ -1,4 +1,4 @@
-version: '3.8'  # Рекомендуемая версия для 2025
+version: '3.8'
 
 services:
   # Zookeeper для Kafka
@@ -6,23 +6,13 @@ services:
     image: confluentinc/cp-zookeeper:7.5.0
     container_name: order-zookeeper
     restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "bash", "-c", "echo 'ruok' | nc -w 2 localhost 2181 | grep imok"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
     environment:
       ZOOKEEPER_CLIENT_PORT: 2181
       ZOOKEEPER_TICK_TIME: 2000
     ports:
-      - "2181:2181"
+      - "2182:2181"
     networks:
       - order-network
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "3"
 
   # Kafka Broker
   kafka:
@@ -30,37 +20,23 @@ services:
     container_name: order-kafka
     restart: unless-stopped
     depends_on:
-      zookeeper:
-        condition: service_healthy  # Ждёт healthy ZK
-    healthcheck:
-      test: ["CMD", "kafka-broker-api-versions", "--bootstrap-server", "localhost:9092"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
+      - zookeeper
     ports:
-      - "9092:9092"
-      - "29092:29092"
+      - "9093:9092"
+      - "29093:29092"
     environment:
+
       KAFKA_BROKER_ID: 1
       KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092,PLAINTEXT_INTERNAL://kafka:29092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9093,PLAINTEXT_INTERNAL://kafka:29092
       KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_INTERNAL:PLAINTEXT
       KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT_INTERNAL
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
-      # JMX для Prometheus (если добавишь kafka-exporter)
-      KAFKA_JMX_OPTS: "-Dcom.sun.management.jmxremote -Dcom.sun.management.jmxremote.authenticate=false -Dcom.sun.management.jmxremote.ssl=false"
+
     networks:
       - order-network
-    labels:
-      prometheus.scrape: "true"
-      prometheus.port: "9092"
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "3"
 
   # Kafka UI для мониторинга
   kafka-ui:
@@ -68,44 +44,28 @@ services:
     container_name: order-kafka-ui
     restart: unless-stopped
     depends_on:
-      kafka:
-        condition: service_healthy  # Ждёт healthy Kafka
+      - kafka
     ports:
-      - "8091:8080"  # Свободный порт, избегает конфликтов
+      - "16092:8080"
     environment:
       KAFKA_CLUSTERS_0_NAME: local
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
       KAFKA_CLUSTERS_0_ZOOKEEPER: zookeeper:2181
     networks:
       - order-network
-    labels:
-      org.label-schema.group: "monitoring"
 
   # Redis для rate limiting
   redis:
     image: redis:7-alpine
     container_name: order-redis
     restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
     ports:
-      - "16379:6379"  # Свободный внешний порт
-    command: redis-server --appendonly yes --requirepass mypassword  # Добавь пароль для безопасности
+      - "16380:6379"
+    command: redis-server --appendonly yes
     volumes:
       - redis-data:/data
     networks:
       - order-network
-    labels:
-      prometheus.scrape: "true"
-      prometheus.port: "6379"
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "3"
 
   # Redis Commander для мониторинга Redis
   redis-commander:
@@ -113,67 +73,53 @@ services:
     container_name: order-redis-commander
     restart: unless-stopped
     depends_on:
-      redis:
-        condition: service_healthy
+      - redis
     ports:
-      - "8084:8081"  # Свободный порт
+      - "16082:8081"
     environment:
-      REDIS_HOSTS: local:redis:6379:0:mypassword  # Пароль, если добавил
+      REDIS_HOSTS: local:redis:6379
     networks:
       - order-network
-    labels:
-      org.label-schema.group: "monitoring"
 
-  # Prometheus для метрик (опционально)
+  # Prometheus для метрик
   prometheus:
     image: prom/prometheus:latest
     container_name: order-prometheus
     restart: unless-stopped
     ports:
-      - "9090:9090"
+      - "9091:9090"
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus-data:/prometheus
     command:
       - '--config.file=/etc/prometheus/prometheus.yml'
       - '--storage.tsdb.path=/prometheus'
-      - '--web.console.libraries=/etc/prometheus/console_libraries'
-      - '--web.console.templates=/etc/prometheus/consoles'
     networks:
       - order-network
-    labels:
-      org.label-schema.group: "monitoring"
 
-  # Grafana для визуализации метрик (опционально)
+  # Grafana для визуализации метрик
   grafana:
     image: grafana/grafana:latest
     container_name: order-grafana
     restart: unless-stopped
     depends_on:
-      prometheus:
-        condition: service_started  # Простой start для Grafana
+      - prometheus
     ports:
-      - "3000:3000"
+      - "3001:3000"
     environment:
       GF_SECURITY_ADMIN_PASSWORD: admin
       GF_SECURITY_ADMIN_USER: admin
-      GF_USERS_ALLOW_SIGN_UP: false  # Отключи регистрацию
+      GF_USERS_ALLOW_SIGN_UP: false
     volumes:
       - grafana-data:/var/lib/grafana
     networks:
       - order-network
-    labels:
-      org.label-schema.group: "monitoring"
 
 networks:
   order-network:
     driver: bridge
-    name: order-network  # Named network для multi-project
 
 volumes:
   redis-data:
-    driver: local
   prometheus-data:
-    driver: local
   grafana-data:
-    driver: local
