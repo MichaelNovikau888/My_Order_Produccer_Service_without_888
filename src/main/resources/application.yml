@@ -1,5 +1,5 @@
 server:
-  port: 8080  # Был 8080, он занят (PID 4344)
+  port: 8080  # Уже OK
 
 spring:
   application:
@@ -10,8 +10,8 @@ spring:
     bootstrap-servers: localhost:9093  # ИЗМЕНЕНО с 9092 на 9093
     admin:
       properties:
-        request.timeout.ms: 60000  # Увеличь timeout до 60s
-        connections.max.idle.ms: 60000
+        request.timeout.ms: 120000  # 2 мин для admin (updateClusterId)
+        connections.max.idle.ms: 120000
     consumer:
       group-id: order-processing-group
       auto-offset-reset: earliest
@@ -19,13 +19,24 @@ spring:
       value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
       properties:
         spring.json.trusted.packages: "*"
+        session.timeout.ms: 30000  # 30s для group coordination
+        heartbeat.interval.ms: 3000
+        request.timeout.ms: 60000  # 60s для consumer requests
+        max.poll.interval.ms: 300000  # 5 мин для poll (против disconnect)
+        connections.max.idle.ms: 60000
+        retry.backoff.ms: 1000  # Backoff между retries
+      enable-auto-commit: false  # Manual ack
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
       acks: all
-      retries: 3
+      retries: 5  # Retry для отправки
+      properties:
+        enable.idempotence: true
     listener:
-      ack-mode: manual
+      ack-mode: manual_immediate
+      concurrency: 3  # Твои consumers (group-1..6? — уменьши, если overload)
+      poll-timeout: 3000  # 3s poll timeout
 
   # Redis Configuration
   data:
@@ -105,5 +116,5 @@ logging:
   level:
     root: INFO
     com.example.AsinchronOrder: DEBUG
-    org.springframework.kafka: INFO
-    org.apache.kafka: WARN
+    org.springframework.kafka: DEBUG  # Детали connect/disconnect
+    org.apache.kafka: WARN  # Уменьши Kafka spam
