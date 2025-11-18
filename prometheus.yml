@@ -1,0 +1,30 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  scrape_timeout: 10s  # Таймаут сбора (меньше интервала).
+
+rule_files: []  # Добавь алерты позже (e.g., orders_failed > 10).
+
+scrape_configs:
+  - job_name: 'spring-boot-app'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['host.docker.internal:8080']
+        labels:
+          application: 'order-processing-system'
+          instance: 'local'
+          group: 'app'
+
+  - job_name: 'kafka'
+    static_configs:
+      - targets: ['kafka:9092']  # Внутренний порт Kafka из compose.
+        labels:
+          application: 'kafka'
+          instance: 'broker-1'
+
+  - job_name: 'redis'
+    static_configs:
+      - targets: ['redis:6379']  # Redis exporter, если добавишь (sidecar контейнер).
+        labels:
+          application: 'redis'
+          instance: 'local'
