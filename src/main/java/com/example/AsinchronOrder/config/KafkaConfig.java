@@ -13,9 +13,7 @@ import org.springframework.kafka.core.KafkaAdmin;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.TimeUnit;
 
-import static org.apache.kafka.common.requests.DeleteAclsResponse.log;
 
 @Configuration
 public class KafkaConfig {
@@ -47,18 +45,33 @@ public class KafkaConfig {
         configs.put(AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
         return new KafkaAdmin(configs);
     }
-    @PostConstruct
-    public void testKafka() {
-        try {
-            AdminClient admin = AdminClient.create(Map.of(AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9093"));
-            ListTopicsResult topics = admin.listTopics();
-            topics.names().get(10, TimeUnit.SECONDS);  // 10s timeout
-            log.info("Kafka подключён, топики OK");
-            admin.close();
-        } catch (Exception e) {
-            log.error("Kafka error: " + e.getMessage());
-        }
-    }
+//    @PostConstruct
+//    public void testKafka() {
+//        int retries = 3;
+//        for (int i = 0; i < retries; i++) {
+//            try {
+//                Map<String, Object> configs = new HashMap<>();
+//                configs.put(AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9093");
+//                configs.put(AdminClientConfig.REQUEST_TIMEOUT_MS_CONFIG, 30000);  // 30s per try
+//                AdminClient admin = AdminClient.create(configs);
+//                ListTopicsResult topics = admin.listTopics();
+//                topics.names().get(10, TimeUnit.SECONDS);
+//                log.info("Kafka подключён на попытке {}: топики OK", i + 1);
+//                admin.close();
+//                return;  // Успех — выход
+//            } catch (Exception e) {
+//                log.warn("Kafka connect attempt {} failed: {}", i + 1, e.getMessage());
+//                if (i == retries - 1) {
+//                    log.error("Kafka error after {} retries: {}", retries, e.getMessage());
+//                }
+//                try {
+//                    Thread.sleep(5000);  // 5s backoff
+//                } catch (InterruptedException ie) {
+//                    Thread.currentThread().interrupt();
+//                }
+//            }
+//        }
+//    }
 
     @Bean
     public NewTopic ordersInputTopic() {
