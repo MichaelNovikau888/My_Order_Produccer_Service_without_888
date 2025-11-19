@@ -115,6 +115,18 @@ management:
 logging:
   level:
     root: INFO
-    com.example.AsinchronOrder: DEBUG
-    org.springframework.kafka: DEBUG  # Детали connect/disconnect
-    org.apache.kafka: WARN  # Уменьши Kafka spam
+    com.example.AsinchronOrder: INFO  # Было DEBUG → меньше логов
+    org.springframework.kafka: WARN   # Было DEBUG → меньше логов
+    org.apache.kafka: WARN
+
+  # Ротация логов
+  file:
+    name: logs/application.log
+    max-size: 10MB          # Максимум 10 МБ на файл
+    max-history: 3          # Хранить только 3 файла
+    total-size-cap: 30MB    # Всего максимум 30 МБ
+    clean-history-on-start: true
+
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"  # Короткий формат
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
