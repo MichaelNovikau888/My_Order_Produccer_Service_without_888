@@ -1,64 +1,56 @@
 server:
-  port: 8080  # Уже OK
+  port: 8080
 
 spring:
   application:
     name: order-processing-system
-  # PostgreSQL Configuration
+
+  # === PostgreSQL — САМОСОЗДАНИЕ БАЗЫ ===
   datasource:
-    url: jdbc:postgresql://localhost:15432/orderdb
-    username: orderuser
-    password: orderpass
+    url: jdbc:postgresql://localhost:5432/postgres      # ← сначала подключаемся к системной БД postgres
+    username: postgres
+    password: NovMike23
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      auto-create-database: true                         # ← ВОТ ЭТО МАГИЯ! Создаёт orderdb автоматически
+
+  # После того как orderdb создана — Spring Boot сам переключится на неё
+  # (можно оставить как дополнительный fallback)
+  datasource-secondary:
+    url: jdbc:postgresql://localhost:5432/orderdb
+    username: postgres
+    password: NovMike23
     driver-class-name: org.postgresql.Driver
 
   jpa:
     hibernate:
       ddl-auto: update
-    show-sql: false
+    show-sql: true
     properties:
       hibernate:
-        dialect: org.hibernate.dialect.PostgreSQLDialect
         format_sql: true
-    open-in-view: false
-  # Kafka Configuration
+
+  sql:
+    init:
+      mode: always                 # гарантирует выполнение schema.sql / data.sql (если будут)
+
+  # === Kafka ===
   kafka:
-    bootstrap-servers: 192.168.100.2:9093  # ИЗМЕНЕНО с 9092 на 9093
-    admin:
-      properties:
-        request.timeout.ms: 120000  # 2 мин для admin (updateClusterId)
-        connections.max.idle.ms: 120000
-#    consumer:
-#      group-id: order-processing-group
-#      auto-offset-reset: earliest
-#      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-#      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
-#      properties:
-#        spring.json.trusted.packages: "*"
-#        session.timeout.ms: 30000  # 30s для group coordination
-#        heartbeat.interval.ms: 3000
-#        request.timeout.ms: 60000  # 60s для consumer requests
-#        max.poll.interval.ms: 300000  # 5 мин для poll (против disconnect)
-#        connections.max.idle.ms: 60000
-#        retry.backoff.ms: 1000  # Backoff между retries
-#      enable-auto-commit: false  # Manual ack
+    bootstrap-servers: 192.168.100.2:9093
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
       acks: all
-      retries: 5  # Retry для отправки
+      retries: 5
       properties:
         enable.idempotence: true
-        spring.json.add.type.headers: false   # ← ЭТА СТРОКА ВСЁ РЕШИЛА
-#    listener:
-#      ack-mode: manual_immediate
-#      concurrency: 3  # Твои consumers (group-1..6? — уменьши, если overload)
-#      poll-timeout: 3000  # 3s poll timeout
+        spring.json.add.type.headers: false
 
-  # Redis Configuration
+  # === Redis ===
   data:
     redis:
       host: localhost
-      port: 16380  # ИЗМЕНЕНО с 6379 на 6380
+      port: 16380
       timeout: 2000ms
       jedis:
         pool:
@@ -66,7 +58,15 @@ spring:
           max-idle: 8
           min-idle: 0
 
-# Kafka Topics
+# ===============================================
+# Всё ниже — на том же уровне, что и spring:
+# ===============================================
+
+jwt:
+  secret: 8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6c27f879a438
+  expiration: 86400000
+  refresh-expiration: 604800000
+
 kafka:
   topics:
     orders-input: orders.input
@@ -76,18 +76,15 @@ kafka:
     orders-completed: orders.completed
     orders-failed: orders.failed
 
-# Rate Limiter Configuration
 rate-limiter:
   max-orders-per-hour: 120
   max-orders-per-minute: 2
   enabled: true
 
-# Business Rules
 business-rules:
   max-orders-per-user: 5
   high-price-threshold: 1000.0
 
-# Resilience4j Configuration
 resilience4j:
   circuitbreaker:
     instances:
@@ -99,7 +96,6 @@ resilience4j:
         automaticTransitionFromOpenToHalfOpenEnabled: true
         waitDurationInOpenState: 10s
         failureRateThreshold: 50
-        eventConsumerBufferSize: 10
 
   retry:
     instances:
@@ -107,11 +103,7 @@ resilience4j:
         maxAttempts: 3
         waitDuration: 100ms
         exponentialBackoffMultiplier: 2
-        retryExceptions:
-          - java.io.IOException
-          - java.util.concurrent.TimeoutException
 
-# Actuator & Metrics
 management:
   endpoints:
     web:
@@ -124,30 +116,20 @@ management:
     metrics:
       export:
         enabled: true
-    tags:
-      application: ${spring.application.name}
 
-# Logging
 logging:
   level:
     root: INFO
-    com.example.AsinchronOrder: INFO  # Было DEBUG → меньше логов
-    org.springframework.kafka: WARN   # Было DEBUG → меньше логов
+    com.example.AsinchronOrder: INFO
+    org.springframework.kafka: WARN
     org.apache.kafka: WARN
-
-  # Ротация логов
+    org.springframework.security: INFO
   file:
     name: logs/application.log
-    max-size: 10MB          # Максимум 10 МБ на файл
-    max-history: 3          # Хранить только 3 файла
-    total-size-cap: 30MB    # Всего максимум 30 МБ
+    max-size: 10MB
+    max-history: 3
+    total-size-cap: 30MB
     clean-history-on-start: true
-  # JWT Configuration
-  jwt:
-    secret: your-256-bit-secret-key-change-this-in-production-please-make-it-secure
-    expiration: 86400000 # 24 часа в миллисекундах
-    refresh-expiration: 604800000 # 7 дней
-
   pattern:
-    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"  # Короткий формат
-    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
