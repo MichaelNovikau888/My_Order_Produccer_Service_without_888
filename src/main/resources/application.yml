@@ -4,28 +4,43 @@ server:
 spring:
   application:
     name: order-processing-system
+  # PostgreSQL Configuration
+  datasource:
+    url: jdbc:postgresql://localhost:15432/orderdb
+    username: orderuser
+    password: orderpass
+    driver-class-name: org.postgresql.Driver
 
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+    open-in-view: false
   # Kafka Configuration
   kafka:
-    bootstrap-servers: localhost:9093  # ИЗМЕНЕНО с 9092 на 9093
+    bootstrap-servers: 192.168.100.2:9093  # ИЗМЕНЕНО с 9092 на 9093
     admin:
       properties:
         request.timeout.ms: 120000  # 2 мин для admin (updateClusterId)
         connections.max.idle.ms: 120000
-    consumer:
-      group-id: order-processing-group
-      auto-offset-reset: earliest
-      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
-      properties:
-        spring.json.trusted.packages: "*"
-        session.timeout.ms: 30000  # 30s для group coordination
-        heartbeat.interval.ms: 3000
-        request.timeout.ms: 60000  # 60s для consumer requests
-        max.poll.interval.ms: 300000  # 5 мин для poll (против disconnect)
-        connections.max.idle.ms: 60000
-        retry.backoff.ms: 1000  # Backoff между retries
-      enable-auto-commit: false  # Manual ack
+#    consumer:
+#      group-id: order-processing-group
+#      auto-offset-reset: earliest
+#      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+#      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+#      properties:
+#        spring.json.trusted.packages: "*"
+#        session.timeout.ms: 30000  # 30s для group coordination
+#        heartbeat.interval.ms: 3000
+#        request.timeout.ms: 60000  # 60s для consumer requests
+#        max.poll.interval.ms: 300000  # 5 мин для poll (против disconnect)
+#        connections.max.idle.ms: 60000
+#        retry.backoff.ms: 1000  # Backoff между retries
+#      enable-auto-commit: false  # Manual ack
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
@@ -33,10 +48,11 @@ spring:
       retries: 5  # Retry для отправки
       properties:
         enable.idempotence: true
-    listener:
-      ack-mode: manual_immediate
-      concurrency: 3  # Твои consumers (group-1..6? — уменьши, если overload)
-      poll-timeout: 3000  # 3s poll timeout
+        spring.json.add.type.headers: false   # ← ЭТА СТРОКА ВСЁ РЕШИЛА
+#    listener:
+#      ack-mode: manual_immediate
+#      concurrency: 3  # Твои consumers (group-1..6? — уменьши, если overload)
+#      poll-timeout: 3000  # 3s poll timeout
 
   # Redis Configuration
   data:
@@ -126,6 +142,11 @@ logging:
     max-history: 3          # Хранить только 3 файла
     total-size-cap: 30MB    # Всего максимум 30 МБ
     clean-history-on-start: true
+  # JWT Configuration
+  jwt:
+    secret: your-256-bit-secret-key-change-this-in-production-please-make-it-secure
+    expiration: 86400000 # 24 часа в миллисекундах
+    refresh-expiration: 604800000 # 7 дней
 
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"  # Короткий формат
