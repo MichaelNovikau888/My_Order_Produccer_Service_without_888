@@ -1,331 +1,95 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Order Processing System - Digital Books</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 20px;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
-        .header {
-            text-align: center;
-            color: white;
-            margin-bottom: 30px;
-            animation: fadeIn 0.5s;
-        }
-
-        .header h1 {
-            font-size: 2.5em;
-            margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
-        }
-
-        .header p {
-            font-size: 1.1em;
-            opacity: 0.9;
-        }
-
-        .card {
-            background: white;
-            border-radius: 15px;
-            padding: 25px;
-            margin-bottom: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-            animation: slideUp 0.5s;
-        }
-
-        .card h2 {
-            color: #667eea;
-            margin-bottom: 20px;
-            font-size: 1.5em;
-            border-bottom: 2px solid #667eea;
-            padding-bottom: 10px;
-        }
-
-        .form-group {
-            margin-bottom: 15px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 5px;
-            color: #333;
-            font-weight: 600;
-        }
-
-        input, select {
-            width: 100%;
-            padding: 12px;
-            border: 2px solid #e0e0e0;
-            border-radius: 8px;
-            font-size: 14px;
-            transition: border-color 0.3s;
-        }
-
-        input:focus, select:focus {
-            outline: none;
-            border-color: #667eea;
-        }
-
-        .btn {
-            padding: 12px 30px;
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s;
-            margin-right: 10px;
-            margin-top: 10px;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
-        }
-
-        .btn-secondary {
-            background: #f0f0f0;
-            color: #333;
-        }
-
-        .btn-secondary:hover {
-            background: #e0e0e0;
-        }
-
-        .response-box {
-            background: #f8f9fa;
-            border-left: 4px solid #667eea;
-            padding: 15px;
-            border-radius: 8px;
-            margin-top: 15px;
-            display: none;
-            animation: fadeIn 0.3s;
-        }
-
-        .response-box.success {
-            border-left-color: #28a745;
-            background: #d4edda;
-        }
-
-        .response-box.error {
-            border-left-color: #dc3545;
-            background: #f8d7da;
-        }
-
-        .response-box.warning {
-            border-left-color: #ffc107;
-            background: #fff3cd;
-        }
-
-        .response-box pre {
-            background: white;
-            padding: 10px;
-            border-radius: 5px;
-            overflow-x: auto;
-            margin-top: 10px;
-        }
-
-        .metrics-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-            margin-top: 15px;
-        }
-
-        .metric-card {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 20px;
-            border-radius: 10px;
-            text-align: center;
-            animation: fadeIn 0.5s;
-        }
-
-        .metric-card h3 {
-            font-size: 2em;
-            margin-bottom: 5px;
-        }
-
-        .metric-card p {
-            font-size: 0.9em;
-            opacity: 0.9;
-        }
-
-        .links {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 15px;
-        }
-
-        .link-btn {
-            display: inline-block;
-            padding: 10px 20px;
-            background: #667eea;
-            color: white;
-            text-decoration: none;
-            border-radius: 8px;
-            transition: all 0.3s;
-        }
-
-        .link-btn:hover {
-            background: #764ba2;
-            transform: translateY(-2px);
-        }
-
-        .loading {
-            display: inline-block;
-            width: 20px;
-            height: 20px;
-            border: 3px solid rgba(255,255,255,.3);
-            border-radius: 50%;
-            border-top-color: white;
-            animation: spin 1s ease-in-out infinite;
-        }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-
-        @keyframes slideUp {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .user-type-info {
-            font-size: 0.9em;
-            color: #666;
-            margin-top: 5px;
-        }
-    </style>
-</head>
-<body>
-<div class="container">
-    <div class="header">
-        <h1>🏪 Order Processing System</h1>
-        <p>Digital Book Order Pipeline - Spring Boot + Kafka + Redis</p>
-    </div>
-
-    <!-- Форма создания заказа -->
-    <div class="card">
-        <h2>📝 Создать заказ</h2>
-        <form id="orderForm">
-            <div class="form-group">
-                <label for="userId">User ID:</label>
-                <input type="text" id="userId" placeholder="VIP001, PREM001, USER001" required>
-                <div class="user-type-info">
-                    💡 VIP* = 20% скидка | PREM* = 10% скидка | Остальные = без скидки
-                </div>
-            </div>
-
-            <div class="form-group">
-                <label for="bookId">Book ID:</label>
-                <input type="text" id="bookId" placeholder="BOOK-123" required>
-            </div>
-
-            <div class="form-group">
-                <label for="email">Email:</label>
-                <input type="email" id="email" placeholder="user@example.com" required>
-            </div>
-
-            <div class="form-group">
-                <label for="price">Цена (€):</label>
-                <input type="number" id="price" placeholder="100.0" step="0.01" min="0.01" required>
-            </div>
-
-            <div class="form-group">
-                <label for="bookTitle">Название книги (опционально):</label>
-                <input type="text" id="bookTitle" placeholder="Spring Boot Mastery">
-            </div>
-
-            <button type="submit" class="btn btn-primary">🚀 Отправить заказ</button>
-            <button type="button" class="btn btn-secondary" onclick="fillTestData()">🧪 Тестовые данные</button>
-        </form>
-
-        <div id="orderResponse" class="response-box"></div>
-    </div>
-
-    <!-- Метрики системы -->
-    <div class="card">
-        <h2>📊 Метрики системы</h2>
-        <button class="btn btn-primary" onclick="loadMetrics()">🔄 Обновить метрики</button>
-        <button class="btn btn-secondary" onclick="resetMetrics()">🗑️ Сбросить метрики</button>
-
-        <div id="metricsGrid" class="metrics-grid"></div>
-    </div>
-
-    <!-- Настройки Rate Limiter -->
-    <div class="card">
-        <h2>⚙️ Настройки Rate Limiter</h2>
-        <form id="rateLimitForm">
-            <div class="form-group">
-                <label for="ordersPerHour">Заказов в час:</label>
-                <input type="number" id="ordersPerHour" value="120" min="1" required>
-            </div>
-
-            <div class="form-group">
-                <label for="ordersPerMinute">Заказов в минуту:</label>
-                <input type="number" id="ordersPerMinute" value="2" min="1" required>
-            </div>
-
-            <button type="submit" class="btn btn-primary">💾 Обновить лимиты</button>
-        </form>
-
-        <div id="rateLimitResponse" class="response-box"></div>
-    </div>
-
-    <!-- Полезные ссылки -->
-    <div class="card">
-        <h2>🔗 Полезные ссылки</h2>
-        <div class="links">
-            <a href="/actuator/health" class="link-btn" target="_blank">🏥 Health Check</a>
-            <a href="/actuator/prometheus" class="link-btn" target="_blank">📈 Prometheus</a>
-            <a href="http://localhost:16092" class="link-btn" target="_blank">📨 Kafka UI</a>
-            <a href="http://localhost:16082" class="link-btn" target="_blank">💾 Redis Commander</a>
-            <a href="http://localhost:9091" class="link-btn" target="_blank">📊 Prometheus Dashboard</a>
-            <a href="http://localhost:3001" class="link-btn" target="_blank">📉 Grafana</a>
-        </div>
-    </div>
-</div>
-
 <script>
-    // Создание заказа
+    // =============== ПРОВЕРКА АВТОРИЗАЦИИ ===============
+    const token = localStorage.getItem('accessToken');
+    const username = localStorage.getItem('username');
+    const roles = JSON.parse(localStorage.getItem('roles') || '[]');
+
+    // Если не авторизован — перенаправляем на login
+    if (!token || !username) {
+        window.location.href = 'login.html';
+    }
+
+    // Определяем роли пользователя
+    const isUser = roles.includes('USER');
+    const isAdmin = roles.includes('ADMIN');
+    const isDirector = roles.includes('DIRECTOR');
+
+    // Функция для добавления токена к запросам
+    async function authenticatedFetch(url, options = {}) {
+        options.headers = {
+            ...options.headers,
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+        };
+        const response = await fetch(url, options);
+
+        // Если 401/403 — токен истёк, чистим и кидаем на login
+        if (response.status === 401 || response.status === 403) {
+            localStorage.clear();
+            window.location.href = 'login.html';
+            return;
+        }
+        return response;
+    }
+
+    // =============== HEADER + ВЫХОД ===============
+    window.addEventListener('load', () => {
+        const headerHTML = document.querySelector('.header');
+        const rolesBadge = roles.map(role => {
+            const colors = {
+                'USER': '#28a745',
+                'ADMIN': '#dc3545',
+                'DIRECTOR': '#ffc107'
+            };
+            return `<span style="background:${colors[role]};color:white;padding:4px 12px;border-radius:12px;font-size:0.8em;margin:0 5px;">${role}</span>`;
+        }).join('');
+
+        headerHTML.innerHTML = `
+            <h1>Order Processing System</h1>
+            <p>
+                Digital Book Order Pipeline - Spring Boot + Kafka + Redis<br>
+                Привет, <strong>${username}</strong>! ${rolesBadge}
+                <button onclick="logout()" style="background:#dc3545;color:white;border:none;padding:8px 16px;border-radius:6px;cursor:pointer;margin-left:15px;">Выйти</button>
+            </p>
+        `;
+    });
+
+    function logout() {
+        if (confirm('Вы уверены, что хотите выйти?')) {
+            localStorage.clear();
+            window.location.href = 'login.html';
+        }
+    }
+
+    // =============== ДОБАВЛЕНИЕ ССЫЛКИ НА ADMIN PANEL ===============
+    window.addEventListener('load', () => {
+        if (isAdmin || isDirector) {
+            const linksDiv = document.querySelector('.links');
+            if (linksDiv) {
+                const adminLink = document.createElement('a');
+                adminLink.href = 'admin.html';
+                adminLink.className = 'link-btn';
+                adminLink.textContent = 'Admin Panel';
+                adminLink.style.background = 'linear-gradient(135deg, #667eea, #764ba2)';
+                adminLink.style.color = 'white';
+                linksDiv.insertBefore(adminLink, linksDiv.firstChild);
+            }
+        }
+    });
+
+    // =============== СКРЫТИЕ КАРТОЧЕК ДЛЯ USER ===============
+    window.addEventListener('load', () => {
+        if (isUser && !isAdmin && !isDirector) {
+            const metricsCard = document.querySelectorAll('.card')[1];   // Метрики
+            const rateLimitCard = document.querySelectorAll('.card')[2]; // Rate Limiter
+            if (metricsCard) metricsCard.style.display = 'none';
+            if (rateLimitCard) rateLimitCard.style.display = 'none';
+        }
+    });
+
+    // =============== СОЗДАНИЕ ЗАКАЗА ===============
     document.getElementById('orderForm').addEventListener('submit', async (e) => {
         e.preventDefault();
-
         const responseBox = document.getElementById('orderResponse');
         responseBox.style.display = 'block';
         responseBox.className = 'response-box';
@@ -340,100 +104,77 @@
         };
 
         try {
-            const response = await fetch('/api/orders', {
+            const response = await authenticatedFetch('/api/orders', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
                 body: JSON.stringify(orderData)
             });
+
+            if (!response) return;
 
             const data = await response.json();
 
             if (response.ok || response.status === 202) {
                 responseBox.className = 'response-box success';
-                responseBox.innerHTML = `
-                        <strong>✅ Заказ принят!</strong>
-                        <pre>${JSON.stringify(data, null, 2)}</pre>
-                    `;
+                responseBox.innerHTML = `<strong>Заказ принят!</strong><pre>${JSON.stringify(data, null, 2)}</pre>`;
             } else if (response.status === 429) {
                 responseBox.className = 'response-box warning';
-                responseBox.innerHTML = `
-                        <strong>⛔ Rate Limit!</strong>
-                        <pre>${JSON.stringify(data, null, 2)}</pre>
-                    `;
+                responseBox.innerHTML = `<strong>Rate Limit!</strong><pre>${JSON.stringify(data, null, 2)}</pre>`;
             } else {
                 responseBox.className = 'response-box error';
-                responseBox.innerHTML = `
-                        <strong>❌ Ошибка валидации</strong>
-                        <pre>${JSON.stringify(data, null, 2)}</pre>
-                    `;
+                responseBox.innerHTML = `<strong>Ошибка</strong><pre>${JSON.stringify(data, null, 2)}</pre>`;
             }
 
-            // Автоматически обновить метрики через 2 секунды
-            setTimeout(loadMetrics, 2000);
-        } catch (error) {
+            if (isAdmin || isDirector) setTimeout(loadMetrics, 2000);
+        } catch (err) {
             responseBox.className = 'response-box error';
-            responseBox.innerHTML = `<strong>❌ Ошибка:</strong> ${error.message}`;
+            responseBox.innerHTML = `<strong>Ошибка:</strong> ${err.message}`;
         }
     });
 
-    // Загрузка метрик
+    // =============== МЕТРИКИ ===============
     async function loadMetrics() {
+        if (!isAdmin && !isDirector) return;
+
         const grid = document.getElementById('metricsGrid');
         grid.innerHTML = '<div class="loading"></div>';
 
         try {
-            const response = await fetch('/api/orders/metrics');
+            const response = await authenticatedFetch('/api/orders/metrics');
+            if (!response) return;
             const data = await response.json();
 
             grid.innerHTML = `
-                    <div class="metric-card">
-                        <h3>${data.totalOrders}</h3>
-                        <p>Всего заказов</p>
-                    </div>
-                    <div class="metric-card">
-                        <h3>${data.completedOrders}</h3>
-                        <p>Завершено</p>
-                    </div>
-                    <div class="metric-card">
-                        <h3>${data.failedOrders}</h3>
-                        <p>Ошибок</p>
-                    </div>
-                    <div class="metric-card">
-                        <h3>${data.rateLimitedOrders}</h3>
-                        <p>Rate Limited</p>
-                    </div>
-                    <div class="metric-card">
-                        <h3>${data.successRate.toFixed(1)}%</h3>
-                        <p>Success Rate</p>
-                    </div>
-                    <div class="metric-card">
-                        <h3>${data.averageProcessingTimeMs}ms</h3>
-                        <p>Среднее время</p>
-                    </div>
-                `;
-        } catch (error) {
-            grid.innerHTML = `<p style="color: red;">Ошибка загрузки метрик: ${error.message}</p>`;
+                <div class="metric-card"><h3>${data.totalOrders}</h3><p>Всего заказов</p></div>
+                <div class="metric-card"><h3>${data.completedOrders}</h3><p>Завершено</p></div>
+                <div class="metric-card"><h3>${data.failedOrders}</h3><p>Ошибок</p></div>
+                <div class="metric-card"><h3>${data.rateLimitedOrders}</h3><p>Rate Limited</p></div>
+                <div class="metric-card"><h3>${data.successRate.toFixed(1)}%</h3><p>Success Rate</p></div>
+                <div class="metric-card"><h3>${data.averageProcessingTimeMs}ms</h3><p>Среднее время</p></div>
+            `;
+        } catch (err) {
+            grid.innerHTML = `<p style="color:red;">Ошибка загрузки метрик</p>`;
         }
     }
 
-    // Сброс метрик
     async function resetMetrics() {
-        if (!confirm('Вы уверены что хотите сбросить все метрики?')) return;
-
-        try {
-            await fetch('/api/orders/metrics/reset', { method: 'POST' });
-            alert('✅ Метрики сброшены');
-            loadMetrics();
-        } catch (error) {
-            alert('❌ Ошибка: ' + error.message);
+        if (!isAdmin) {
+            alert('Только ADMIN может сбрасывать метрики');
+            return;
         }
+        if (!confirm('Сбросить все метрики?')) return;
+
+        await authenticatedFetch('/api/orders/metrics/reset', {method: 'POST'});
+        alert('Метрики сброшены');
+        loadMetrics();
     }
 
-    // Обновление rate limits
-    document.getElementById('rateLimitForm').addEventListener('submit', async (e) => {
+    // =============== ОБНОВЛЕНИЕ RATE LIMIT ===============
+    document.getElementById('rateLimitForm')?.addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (!isAdmin) {
+            alert('Только ADMIN может менять лимиты');
+            return;
+        }
 
         const responseBox = document.getElementById('rateLimitResponse');
         responseBox.style.display = 'block';
@@ -444,38 +185,35 @@
         const ordersPerMinute = document.getElementById('ordersPerMinute').value;
 
         try {
-            const response = await fetch(`/api/orders/rate-limit?ordersPerHour=${ordersPerHour}&ordersPerMinute=${ordersPerMinute}`, {
-                method: 'PUT'
-            });
-
-            const data = await response.json();
-
+            const res = await authenticatedFetch(
+                `/api/orders/rate-limit?ordersPerHour=${ordersPerHour}&ordersPerMinute=${ordersPerMinute}`,
+                {method: 'PUT'}
+            );
+            const data = await res.json();
             responseBox.className = 'response-box success';
-            responseBox.innerHTML = `
-                    <strong>✅ Лимиты обновлены!</strong>
-                    <pre>${JSON.stringify(data, null, 2)}</pre>
-                `;
-        } catch (error) {
+            responseBox.innerHTML = `<strong>Лимиты обновлены!</strong><pre>${JSON.stringify(data, null, 2)}</pre>`;
+        } catch (err) {
             responseBox.className = 'response-box error';
-            responseBox.innerHTML = `<strong>❌ Ошибка:</strong> ${error.message}`;
+            responseBox.innerHTML = `<strong>Ошибка:</strong> ${err.message}`;
         }
     });
 
-    // Заполнение тестовыми данными
+    // =============== ТЕСТОВЫЕ ДАННЫЕ ===============
     function fillTestData() {
         const types = ['VIP', 'PREM', 'USER'];
         const randomType = types[Math.floor(Math.random() * types.length)];
-        const randomNum = Math.floor(Math.random() * 1000);
-
+        const randomNum = Math.floor(Math.random() * 10000);
         document.getElementById('userId').value = `${randomType}${randomNum}`;
         document.getElementById('bookId').value = `BOOK-${randomNum}`;
         document.getElementById('email').value = `test${randomNum}@example.com`;
         document.getElementById('price').value = (Math.random() * 200 + 10).toFixed(2);
-        document.getElementById('bookTitle').value = 'Spring Boot Mastery';
+        document.getElementById('bookTitle').value = 'Spring Boot в действии';
     }
 
-    // Автоматическая загрузка метрик при загрузке страницы
-    window.addEventListener('load', loadMetrics);
+    // =============== АВТОЗАГРУЗКА ПРИ СТАРТЕ ===============
+    window.addEventListener('load', () => {
+        if (isAdmin || isDirector) {
+            loadMetrics();
+        }
+    });
 </script>
-</body>
-</html>
