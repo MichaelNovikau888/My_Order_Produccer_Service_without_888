@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрация - Order Processing System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .register-container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 500px;
+            width: 100%;
+            animation: slideUp 0.5s;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo h1 {
+            color: #667eea;
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .logo p {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .divider {
+            text-align: center;
+            margin: 20px 0;
+            color: #999;
+            position: relative;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 45%;
+            height: 1px;
+            background: #e0e0e0;
+        }
+
+        .divider::before {
+            left: 0;
+        }
+
+        .divider::after {
+            right: 0;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+
+        .hint {
+            font-size: 0.85em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="register-container">
+    <div class="logo">
+        <h1>📝 Регистрация</h1>
+        <p>Создайте аккаунт для работы с системой</p>
+    </div>
+
+    <div id="alert" class="alert"></div>
+
+    <form id="registerForm">
+        <div class="form-group">
+            <label for="username">Username: *</label>
+            <input type="text" id="username" placeholder="Минимум 3 символа" required autofocus>
+            <div class="hint">Будет использоваться для входа</div>
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email: *</label>
+            <input type="email" id="email" placeholder="your@email.com" required>
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password: *</label>
+            <input type="password" id="password" placeholder="Минимум 6 символов" required>
+        </div>
+
+        <div class="form-group">
+            <label for="firstName">Имя:</label>
+            <input type="text" id="firstName" placeholder="Опционально">
+        </div>
+
+        <div class="form-group">
+            <label for="lastName">Фамилия:</label>
+            <input type="text" id="lastName" placeholder="Опционально">
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="registerBtn">
+            ✨ Зарегистрироваться
+        </button>
+    </form>
+
+    <div class="divider">или</div>
+
+    <button class="btn btn-secondary" onclick="window.location.href='login.html'">
+        🔐 Уже есть аккаунт? Войти
+    </button>
+</div>
+
+<script>
+    const registerForm = document.getElementById('registerForm');
+    const registerBtn = document.getElementById('registerBtn');
+    const alert = document.getElementById('alert');
+
+    function showAlert(message, type) {
+        alert.textContent = message;
+        alert.className = `alert ${type}`;
+        alert.style.display = 'block';
+    }
+
+    function hideAlert() {
+        alert.style.display = 'none';
+    }
+
+    registerForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        hideAlert();
+
+        const username = document.getElementById('username').value;
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        const firstName = document.getElementById('firstName').value;
+        const lastName = document.getElementById('lastName').value;
+
+        // Простая валидация
+        if (username.length < 3) {
+            showAlert('❌ Username должен быть минимум 3 символа', 'error');
+            return;
+        }
+
+        if (password.length < 6) {
+            showAlert('❌ Password должен быть минимум 6 символов', 'error');
+            return;
+        }
+
+        registerBtn.innerHTML = '<div class="loading"></div> Регистрация...';
+        registerBtn.disabled = true;
+
+        try {
+            const response = await fetch('/api/auth/register', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    username,
+                    email,
+                    password,
+                    firstName: firstName || null,
+                    lastName: lastName || null
+                })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                // Сохраняем токен и информацию о пользователе
+                localStorage.setItem('accessToken', data.accessToken);
+                localStorage.setItem('refreshToken', data.refreshToken);
+                localStorage.setItem('username', data.username);
+                localStorage.setItem('roles', JSON.stringify(data.roles));
+
+                showAlert('✅ Регистрация успешна! Перенаправление...', 'success');
+
+                // Перенаправление на главную страницу через 1.5 секунды
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1500);
+            } else {
+                showAlert('❌ Ошибка регистрации: ' + (data.message || 'Попробуйте другой username/email'), 'error');
+                registerBtn.innerHTML = '✨ Зарегистрироваться';
+                registerBtn.disabled = false;
+            }
+        } catch (error) {
+            showAlert('❌ Ошибка подключения: ' + error.message, 'error');
+            registerBtn.innerHTML = '✨ Зарегистрироваться';
+            registerBtn.disabled = false;
+        }
+    });
+</script>
+</body>
+</html>
